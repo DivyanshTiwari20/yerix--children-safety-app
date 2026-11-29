@@ -22,6 +22,7 @@ type AuthSession = {
 };
 
 const SESSION_KEY = "yerix_auth_session";
+const CODE_VERIFIER_KEY = "yerix_code_verifier";
 const API_REQUEST_TIMEOUT_MS = 15000;
 let refreshRequest: Promise<string> | null = null;
 
@@ -97,6 +98,8 @@ export async function signInWithGoogle(): Promise<AuthUser | null> {
   const code = params.get("code");
   if (!code) throw new Error("Google sign-in did not return an authorization code");
 
+  await SecureStore.setItemAsync(CODE_VERIFIER_KEY, codeVerifier);
+
   const exchangeResponse = await fetchWithTimeout(`${API_URL}/api/auth/google/exchange`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -104,6 +107,7 @@ export async function signInWithGoogle(): Promise<AuthUser | null> {
   });
   if (!exchangeResponse.ok) throw await readError(exchangeResponse, "Could not complete Google sign-in");
   const session = await saveSession((await exchangeResponse.json()) as AuthSession);
+  await SecureStore.deleteItemAsync(CODE_VERIFIER_KEY);
   return session.user;
 }
 
