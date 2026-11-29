@@ -47,7 +47,7 @@ export default function LoginScreen() {
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel="Continue with Google"
-            style={[styles.googleButton, { borderColor: colors.border }]}
+            style={[styles.googleButton, { backgroundColor: colors.card, borderColor: colors.border }]}
             onPress={handleSignIn}
             disabled={loading}
           >
