@@ -76,42 +76,31 @@ export default function ContactsScreen() {
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.heading}>
+          <View style={[styles.logoBadge, { backgroundColor: colors.card }]}>
+            <SymbolView name={{ ios: "person.2.fill", android: "people", web: "people" }} tintColor={colors.primary} size={22} />
+          </View>
           <Text style={[styles.title, { color: colors.text }]}>Contacts</Text>
-          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-            {contacts.length} / {MAX_CONTACTS} contacts
-          </Text>
+          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{contacts.length} / {MAX_CONTACTS} emergency contacts</Text>
         </View>
 
         {contacts.length === 0 ? (
           <Card style={styles.emptyCard}>
             <View style={[styles.emptyIcon, { backgroundColor: colors.blueTint }]}>
-              <SymbolView
-                name={{ ios: "person.2.fill", android: "people", web: "people" }}
-                tintColor={colors.primary}
-                size={24}
-              />
+              <SymbolView name={{ ios: "person.2.fill", android: "people", web: "people" }} tintColor={colors.primary} size={24} />
             </View>
             <Text style={[styles.emptyText, { color: colors.textSecondary }]}>No emergency contacts yet.</Text>
+            <Text style={[styles.emptyHint, { color: colors.textSecondary }]}>Add trusted people who will be alerted in an emergency.</Text>
           </Card>
         ) : (
           <Card style={styles.listCard}>
             {contacts.map((contact, index) => (
-              <ContactRow
-                key={contact.id}
-                name={contact.name}
-                phone={contact.phone}
-                onDelete={() => handleDelete(contact.id)}
-                last={index === contacts.length - 1}
-              />
+              <ContactRow key={contact.id} name={contact.name} phone={contact.phone} onDelete={() => handleDelete(contact.id)} last={index === contacts.length - 1} />
             ))}
           </Card>
         )}
 
         {contacts.length < MAX_CONTACTS && (
-          <Button
-            onPress={() => setShowForm((visible) => !visible)}
-            style={styles.addButton}
-          >
+          <Button onPress={() => setShowForm((visible) => !visible)} style={styles.addButton}>
             {showForm ? "Close form" : "Add contact"}
           </Button>
         )}
@@ -120,14 +109,14 @@ export default function ContactsScreen() {
           <Card style={styles.formCard}>
             <Text style={[styles.formTitle, { color: colors.text }]}>New contact</Text>
             <TextInput
-              style={[styles.input, { backgroundColor: colors.background, color: colors.text }]}
+              style={[styles.input, { backgroundColor: colors.muted, color: colors.text }]}
               placeholder="Name"
               placeholderTextColor={colors.textSecondary}
               value={name}
               onChangeText={setName}
               autoCapitalize="words"
             />
-            <View style={[styles.phoneField, { backgroundColor: colors.background }]}>
+            <View style={[styles.phoneField, { backgroundColor: colors.muted }]}>
               <Text style={[styles.countryCode, { color: colors.text }]}>+91</Text>
               <TextInput
                 style={[styles.phoneInput, { color: colors.text }]}
@@ -139,11 +128,9 @@ export default function ContactsScreen() {
                 maxLength={10}
               />
             </View>
-            <Text style={[styles.phoneHint, { color: colors.textSecondary }]}>
-              We&apos;ll add +91 when saving.
-            </Text>
+            <Text style={[styles.phoneHint, { color: colors.textSecondary }]}>We&apos;ll add +91 when saving.</Text>
             <Button onPress={handleAdd} disabled={loading} style={styles.addButton}>
-              {loading ? "Saving..." : "Save contact"}
+              {loading ? "Saving…" : "Save contact"}
             </Button>
           </Card>
         )}
@@ -155,32 +142,21 @@ export default function ContactsScreen() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { padding: Spacing.screen, gap: Spacing.section },
-  heading: { gap: Spacing.one },
-  title: { fontSize: 28, fontWeight: "700" },
-  subtitle: { fontSize: 14 },
-  listCard: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.one },
-  emptyCard: { minHeight: 140, alignItems: "center", justifyContent: "center", gap: Spacing.two },
-  emptyIcon: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center" },
-  emptyText: { fontSize: 14 },
+  heading: { gap: 10 },
+  logoBadge: { width: 44, height: 44, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  title: { fontSize: 26, fontWeight: "800", letterSpacing: -1 },
+  subtitle: { fontSize: 14, lineHeight: 20 },
+  listCard: { paddingHorizontal: 0 },
+  emptyCard: { minHeight: 200, alignItems: "center", justifyContent: "center", gap: 14, paddingHorizontal: 0 },
+  emptyIcon: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
+  emptyText: { fontSize: 15, fontWeight: "700" },
+  emptyHint: { fontSize: 13, textAlign: "center" },
   addButton: { width: "100%", height: 52 },
-  formCard: { gap: Spacing.two },
-  formTitle: { fontSize: 16, fontWeight: "600", marginBottom: Spacing.one },
-  input: {
-    height: 52,
-    borderRadius: 14,
-    paddingHorizontal: Spacing.three,
-    fontSize: 15,
-    backgroundColor: "#F3F5F9",
-  },
-  phoneField: {
-    height: 52,
-    borderRadius: 14,
-    paddingHorizontal: Spacing.three,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: Spacing.two,
-  },
-  countryCode: { fontSize: 15, fontWeight: "600" },
+  formCard: { gap: 14, paddingHorizontal: 0 },
+  formTitle: { fontSize: 15, fontWeight: "700", marginBottom: 6 },
+  input: { height: 52, borderRadius: 14, paddingHorizontal: 16, fontSize: 15, marginBottom: 4, borderWidth: 1, borderColor: "transparent" },
+  phoneField: { height: 52, borderRadius: 14, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: "transparent" },
+  countryCode: { fontSize: 15, fontWeight: "700" },
   phoneInput: { flex: 1, height: 52, fontSize: 15 },
-  phoneHint: { fontSize: 12, marginTop: -Spacing.one },
+  phoneHint: { fontSize: 12, marginTop: -4 },
 });

@@ -13,9 +13,11 @@ import {
   useColorScheme,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { SymbolView } from "expo-symbols";
 import { useAppState } from "@/state/store";
 import { getSettings, putSettings, type Settings } from "@/services/api";
 import { useAuth } from "@/state/auth";
+import { useTheme, type ThemeMode } from "@/state/theme";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { COMMAND_PHRASES, WAKE_PHRASES } from "@/constants";
@@ -26,6 +28,7 @@ import { Spacing } from "@/theme/spacing";
 export default function SettingsScreen() {
   const { dispatch } = useAppState();
   const { user, profile, signOut } = useAuth();
+  const { mode, resolved, setMode, toggle } = useTheme();
   const scheme = useColorScheme();
   const colors = Colors[scheme === "dark" ? "dark" : "light"];
   const [settings, setSettings] = useState<Settings>({
@@ -110,16 +113,41 @@ export default function SettingsScreen() {
     [pan, panValue, save]
   );
 
+  const themeLabel = mode === "system" ? "System" : mode.charAt(0).toUpperCase() + mode.slice(1);
+
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={[styles.title, { color: colors.text }]}>Settings</Text>
+        <View style={styles.heading}>
+          <View style={[styles.logoBadge, { backgroundColor: colors.card }]}>
+            <SymbolView name={{ ios: "gearshape.fill", android: "settings", web: "settings" }} tintColor={colors.primary} size={22} />
+          </View>
+          <Text style={[styles.title, { color: colors.text }]}>Settings</Text>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Appearance</Text>
+          <Card style={styles.themeCard}>
+            <View style={styles.themeRow}>
+              <View style={styles.themeInfo}>
+                <Text style={[styles.themeTitle, { color: colors.text }]}>Theme</Text>
+                <Text style={[styles.themeValue, { color: colors.textSecondary }]}>{themeLabel}</Text>
+              </View>
+              <Switch
+                value={mode === "dark"}
+                onValueChange={() => toggle()}
+                trackColor={{ false: colors.border, true: colors.primary }}
+                thumbColor="#FFFFFF"
+              />
+            </View>
+          </Card>
+        </View>
 
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Alert message</Text>
           <Card>
             <TextInput
-              style={[styles.messageInput, { backgroundColor: colors.background, color: colors.text }]}
+              style={[styles.messageInput, { backgroundColor: colors.muted, color: colors.text }]}
               placeholderTextColor={colors.textSecondary}
               value={settings.alert_message}
               onChangeText={(text) => setSettings((previous) => ({ ...previous, alert_message: text }))}
@@ -144,9 +172,7 @@ export default function SettingsScreen() {
               </View>
               <TouchableOpacity style={styles.sliderHit} {...responder()} accessibilityLabel="Sensitivity slider" />
             </View>
-            <Text style={[styles.sliderHint, { color: colors.textSecondary }]}>
-              Stored only; not yet used for voice detection.
-            </Text>
+            <Text style={[styles.sliderHint, { color: colors.textSecondary }]}>Stored only; not yet used for voice detection.</Text>
           </Card>
         </View>
 
@@ -156,16 +182,9 @@ export default function SettingsScreen() {
             <View style={styles.directTriggerRow}>
               <View style={styles.directTriggerText}>
                 <Text style={[styles.phraseText, { color: colors.text }]}>Direct trigger</Text>
-                <Text style={[styles.sliderHint, { color: colors.textSecondary }]}>
-                  Say &quot;help me&quot; without the wake word
-                </Text>
+                <Text style={[styles.sliderHint, { color: colors.textSecondary }]}>Say &quot;help me&quot; without the wake word</Text>
               </View>
-              <Switch
-                value={directTrigger}
-                onValueChange={handleDirectTriggerChange}
-                trackColor={{ false: colors.border, true: colors.primary }}
-                thumbColor="#FFFFFF"
-              />
+              <Switch value={directTrigger} onValueChange={handleDirectTriggerChange} trackColor={{ false: colors.border, true: colors.primary }} thumbColor="#FFFFFF" />
             </View>
             <Text style={[styles.phraseGroupTitle, { color: colors.text }]}>Wake phrases</Text>
             <View style={styles.phraseChips}>
@@ -192,13 +211,9 @@ export default function SettingsScreen() {
             <View style={styles.accountDetails}>
               <Text style={[styles.aboutName, { color: colors.text }]}>{profile?.full_name ?? user?.email}</Text>
               <Text style={[styles.aboutVersion, { color: colors.textSecondary }]}>{user?.email}</Text>
-              {profile?.phone ? (
-                <Text style={[styles.aboutVersion, { color: colors.textSecondary }]}>{profile.phone}</Text>
-              ) : null}
+              {profile?.phone ? <Text style={[styles.aboutVersion, { color: colors.textSecondary }]}>{profile.phone}</Text> : null}
             </View>
-            <Button variant="outline" onPress={handleSignOut} style={styles.signOutButton}>
-              Sign out
-            </Button>
+            <Button variant="outline" onPress={handleSignOut} style={styles.signOutButton}>Sign out</Button>
           </Card>
         </View>
 
@@ -212,9 +227,7 @@ export default function SettingsScreen() {
           </Card>
         </View>
 
-        <Button onPress={save} disabled={loading} style={styles.saveButton}>
-          {loading ? "Saving..." : "Save changes"}
-        </Button>
+        <Button onPress={save} disabled={loading} style={styles.saveButton}>{loading ? "Saving…" : "Save changes"}</Button>
       </ScrollView>
     </SafeAreaView>
   );
@@ -223,32 +236,39 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { padding: Spacing.screen, gap: Spacing.section },
-  title: { fontSize: 28, fontWeight: "700" },
-  section: { gap: Spacing.two },
-  sectionTitle: { fontSize: 16, fontWeight: "600" },
-  messageInput: { minHeight: 112, borderRadius: 14, padding: Spacing.three, fontSize: 15 },
-  sensitivityCard: { gap: Spacing.two },
-  sliderHeading: { minHeight: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  heading: { gap: 10 },
+  logoBadge: { width: 44, height: 44, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  title: { fontSize: 26, fontWeight: "800", letterSpacing: -1 },
+  section: { gap: 12 },
+  sectionTitle: { fontSize: 13, fontWeight: "700" },
+  themeCard: { paddingHorizontal: 0 },
+  themeRow: { minHeight: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 0 },
+  themeInfo: { flex: 1, gap: 2 },
+  themeTitle: { fontSize: 15, fontWeight: "700" },
+  themeValue: { fontSize: 13 },
+  messageInput: { minHeight: 112, borderRadius: 16, padding: 16, fontSize: 15, borderWidth: 1, borderColor: "transparent" },
+  sensitivityCard: { gap: 12, paddingHorizontal: 0 },
+  sliderHeading: { minHeight: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 0 },
   sliderDescription: { fontSize: 14 },
-  sliderValue: { fontSize: 18, fontWeight: "700" },
-  sliderWrap: { height: 44, justifyContent: "center" },
+  sliderValue: { fontSize: 18, fontWeight: "800" },
+  sliderWrap: { height: 44, justifyContent: "center", paddingHorizontal: 0 },
   track: { height: 6, borderRadius: 3, overflow: "visible" },
   trackFill: { height: 6, borderRadius: 3 },
   thumb: { position: "absolute", top: -8, width: 22, height: 22, borderRadius: 11, marginLeft: -11 },
   sliderHit: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, height: 44 },
   sliderHint: { fontSize: 12 },
-  voiceCard: { gap: Spacing.two },
-  directTriggerRow: { minHeight: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  directTriggerText: { flex: 1, gap: Spacing.one },
-  phraseText: { fontSize: 15, fontWeight: "500" },
-  phraseGroupTitle: { fontSize: 13, fontWeight: "600" },
-  phraseChips: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.one },
-  phraseChip: { borderRadius: 999, paddingHorizontal: Spacing.two, paddingVertical: Spacing.one },
-  phraseChipText: { fontSize: 12, fontWeight: "500" },
-  aboutCard: { paddingVertical: Spacing.one, paddingHorizontal: Spacing.three },
-  aboutRow: { minHeight: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  accountDetails: { gap: Spacing.one, marginBottom: Spacing.two },
-  signOutButton: { height: 48 },
+  voiceCard: { gap: 12, paddingHorizontal: 0 },
+  directTriggerRow: { minHeight: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 0 },
+  directTriggerText: { flex: 1, gap: 2 },
+  phraseText: { fontSize: 15, fontWeight: "600" },
+  phraseGroupTitle: { fontSize: 12, fontWeight: "700", marginTop: 8 },
+  phraseChips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  phraseChip: { borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 },
+  phraseChipText: { fontSize: 12, fontWeight: "600" },
+  aboutCard: { paddingVertical: 10, paddingHorizontal: 0 },
+  aboutRow: { minHeight: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 0 },
+  accountDetails: { gap: 4, marginBottom: 14 },
+  signOutButton: { height: 44 },
   aboutName: { fontSize: 15, fontWeight: "700" },
   aboutVersion: { fontSize: 13 },
   saveButton: { width: "100%", height: 52 },

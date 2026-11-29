@@ -1,5 +1,5 @@
 import { StatusBar } from "expo-status-bar";
-import { AppProvider } from "@/state/store";
+import { ThemeProvider } from "@/state/theme";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { AuthProvider, useAuth } from "@/state/auth";
@@ -11,7 +11,7 @@ function AppNavigator() {
   if (loading) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator size="large" color="#2B84E8" />
+        <ActivityIndicator size="large" color="#22D3EE" />
       </View>
     );
   }
@@ -35,15 +35,15 @@ export default function Layout() {
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" hidden={false} />
-      <AuthProvider>
-        <AppProvider>
+      <ThemeProvider>
+        <AuthProvider>
           <AppNavigator />
-        </AppProvider>
-      </AuthProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  loading: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF" },
+  loading: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#0A0E27" },
 });

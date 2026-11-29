@@ -32,4 +32,8 @@ export const VOSK_GRAMMAR = [
 ];
 export const EMERGENCY_NUMBER = "112";
 
-export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://192.168.1.34:3000";
+const configuredApiUrl = process.env.EXPO_PUBLIC_API_URL;
+if (!configuredApiUrl && !__DEV__) {
+  throw new Error("EXPO_PUBLIC_API_URL must be set for production builds");
+}
+export const API_URL = configuredApiUrl || "http://192.168.1.34:3000";

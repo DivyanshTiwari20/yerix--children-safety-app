@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, TextInput, View, useColorScheme } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { SymbolView } from "expo-symbols";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { useAuth } from "@/state/auth";
@@ -34,15 +35,21 @@ export default function OnboardingScreen() {
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <View style={styles.heading}>
-          <Text style={[styles.eyebrow, { color: colors.primary }]}>LET&apos;S GET STARTED</Text>
+        <View style={styles.header}>
+          <SymbolView name={{ ios: "person.fill", android: "person", web: "person" }} tintColor={colors.primary} size={26} />
           <Text style={[styles.title, { color: colors.text }]}>Your safety profile</Text>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
             Add your details so your YERIX profile is ready. You can update them later.
           </Text>
         </View>
-        <Card style={styles.form}>
-          {authError ? <Text style={styles.error}>{authError}</Text> : null}
+
+        <Card style={styles.formCard}>
+          {authError ? (
+            <View style={styles.errorRow}>
+              <SymbolView name={{ ios: "exclamationmark.triangle.fill", android: "error", web: "error" }} tintColor={colors.danger} size={14} />
+              <Text style={[styles.error, { color: colors.danger }]}>{authError}</Text>
+            </View>
+          ) : null}
           <Text style={[styles.label, { color: colors.text }]}>Your name</Text>
           <TextInput
             accessibilityLabel="Your name"
@@ -56,21 +63,24 @@ export default function OnboardingScreen() {
             returnKeyType="next"
           />
           <Text style={[styles.label, { color: colors.text }]}>Phone number (optional)</Text>
-          <TextInput
-            accessibilityLabel="Phone number"
-            style={[styles.input, { backgroundColor: colors.muted, color: colors.text }]}
-            placeholder="Phone number"
-            placeholderTextColor={colors.textSecondary}
-            value={phone}
-            onChangeText={setPhone}
-            autoComplete="tel"
-            keyboardType="phone-pad"
-          />
+          <View style={[styles.phoneField, { backgroundColor: colors.muted }]}>
+            <Text style={[styles.countryCode, { color: colors.text }]}>+91</Text>
+            <TextInput
+              accessibilityLabel="Phone number"
+              style={[styles.phoneInput, { color: colors.text }]}
+              placeholder="10-digit mobile number"
+              placeholderTextColor={colors.textSecondary}
+              value={phone}
+              onChangeText={(text) => setPhone(text.replace(/\D/g, "").slice(0, 10))}
+              keyboardType="phone-pad"
+              maxLength={10}
+            />
+          </View>
           <Button onPress={handleContinue} disabled={saving} style={styles.continueButton}>
             {saving ? "Saving..." : "Continue"}
           </Button>
           {authError ? (
-            <Button variant="outline" onPress={signOut}>
+            <Button variant="outline" onPress={signOut} style={styles.signOutButton}>
               Sign out and try again
             </Button>
           ) : null}
@@ -84,14 +94,34 @@ export default function OnboardingScreen() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { flexGrow: 1, justifyContent: "center", padding: Spacing.screen, gap: Spacing.section },
-  heading: { gap: Spacing.two },
-  eyebrow: { fontSize: 12, fontWeight: "700", letterSpacing: 1 },
-  title: { fontSize: 28, fontWeight: "700" },
-  subtitle: { fontSize: 15, lineHeight: 22 },
-  form: { gap: Spacing.two },
-  label: { fontSize: 14, fontWeight: "600" },
-  input: { minHeight: 52, borderRadius: 14, paddingHorizontal: Spacing.three, fontSize: 15, marginBottom: Spacing.one },
-  continueButton: { width: "100%", height: 52, marginTop: Spacing.two },
+  header: { gap: 10 },
+  title: { fontSize: 26, fontWeight: "800", letterSpacing: -1 },
+  subtitle: { fontSize: 14, lineHeight: 20 },
+  formCard: { gap: 16, paddingHorizontal: 0 },
+  label: { fontSize: 13, fontWeight: "700" },
+  input: {
+    height: 52,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    fontSize: 15,
+    marginBottom: 4,
+    borderWidth: 1,
+    borderColor: "transparent",
+  },
+  phoneField: {
+    height: 52,
+    borderRadius: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    borderWidth: 1,
+    borderColor: "transparent",
+  },
+  countryCode: { fontSize: 15, fontWeight: "700" },
+  phoneInput: { flex: 1, height: 52, fontSize: 15 },
+  continueButton: { width: "100%", height: 52, marginTop: 4 },
+  signOutButton: { width: "100%", height: 44, marginTop: 8 },
+  errorRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 },
+  error: { fontSize: 13, fontWeight: "600" },
   email: { fontSize: 12, textAlign: "center" },
-  error: { color: "#DC2626", fontSize: 13, lineHeight: 18 },
 });

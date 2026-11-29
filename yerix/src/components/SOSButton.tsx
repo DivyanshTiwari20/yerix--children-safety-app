@@ -5,7 +5,7 @@ import { Colors } from "@/theme/colors";
 import { SOS_HOLD_MS } from "@/constants";
 
 type Props = { onSos: () => void; label?: string };
-export function SOSButton({ onSos, label = "SOS" }: Props) {
+export function SOSButton({ onSos, label = "Hold for help" }: Props) {
   const scheme = useColorScheme();
   const c = Colors[scheme === "dark" ? "dark" : "light"];
   const [held, setHeld] = useState(false);
@@ -50,7 +50,7 @@ export function SOSButton({ onSos, label = "SOS" }: Props) {
   return (
     <View style={styles.wrapper}>
       <TouchableOpacity
-        style={[styles.button, held && styles.active, { backgroundColor: c.primary }]}
+        style={[styles.button, held && styles.active, { backgroundColor: c.danger }]}
         onPressIn={start}
         onPressOut={stop}
       >
@@ -65,33 +65,35 @@ export function SOSButton({ onSos, label = "SOS" }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrapper: { width: 140, height: 140, alignSelf: "center" },
+  wrapper: { width: 150, height: 150, alignSelf: "center" },
   button: {
     position: "relative",
-    width: 140,
-    height: 140,
-    borderRadius: 70,
+    width: 150,
+    height: 150,
+    borderRadius: 75,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
+    borderWidth: 3,
+    borderColor: "rgba(255,255,255,0.2)",
   },
-  active: { opacity: 0.85 },
+  active: { transform: [{ scale: 0.96 }] },
   ring: {
     position: "absolute",
     top: 0,
     left: 0,
-    width: 140,
-    height: 140,
-    borderRadius: 70,
+    width: 150,
+    height: 150,
+    borderRadius: 75,
     overflow: "hidden",
   },
   fill: {
     position: "absolute",
     top: 0,
     left: 0,
-    height: 140,
+    height: 150,
     backgroundColor: "rgba(255,255,255,0.35)",
   },
-  label: { color: "#fff", fontWeight: "700", fontSize: 20 },
-  hint: { color: "rgba(255,255,255,0.8)", fontSize: 12 },
+  label: { color: "#fff", fontWeight: "800", fontSize: 18 },
+  hint: { color: "rgba(255,255,255,0.8)", fontSize: 11, marginTop: 4 },
 });

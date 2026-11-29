@@ -1,5 +1,4 @@
--- RLS is disabled for now (server uses service key only).
--- TODO: Enable RLS and add policies before production.
+-- The API uses the server-only service role, which bypasses RLS.
 
 create table if not exists profiles (
   user_id uuid primary key,
@@ -40,6 +39,12 @@ create table if not exists location_points (
   lng double precision not null,
   created_at timestamptz default now()
 );
+
+alter table public.profiles enable row level security;
+alter table public.contacts enable row level security;
+alter table public.settings enable row level security;
+alter table public.emergencies enable row level security;
+alter table public.location_points enable row level security;
 
 grant usage on schema public to service_role;
 grant select, insert, update on table public.profiles to service_role;

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View, useColorScheme } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { SymbolView } from "expo-symbols";
 import { router, usePathname } from "expo-router";
 import { useAppState } from "@/state/store";
 import { Button } from "@/components/Button";
@@ -28,12 +29,8 @@ export default function HomeScreen() {
   const remaining = active ? Math.max(0, Math.ceil((safeModeEnd - Date.now()) / 60000)) : 0;
   const remainingHours = Math.floor(remaining / 60);
   const remainingMinutes = remaining % 60;
-  const remainingLabel = remainingHours > 0
-    ? `${remainingHours}h ${remainingMinutes}m remaining`
-    : `${remainingMinutes}m remaining`;
-  const endTime = safeModeEnd == null
-    ? ""
-    : new Date(safeModeEnd).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const remainingLabel = remainingHours > 0 ? `${remainingHours}h ${remainingMinutes}m remaining` : `${remainingMinutes}m remaining`;
+  const endTime = safeModeEnd == null ? "" : new Date(safeModeEnd).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
   useEffect(() => {
     currentPath.current = pathname;
@@ -67,7 +64,6 @@ export default function HomeScreen() {
       setArmSecondsLeft(0);
       return;
     }
-
     const updateCountdown = () => {
       setArmSecondsLeft(Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000)));
     };
@@ -101,6 +97,9 @@ export default function HomeScreen() {
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.heading}>
+          <View style={[styles.logoBadge, { backgroundColor: colors.card }]}>
+            <SymbolView name={{ ios: "shield.fill", android: "security", web: "shield" }} tintColor={colors.primary} size={22} />
+          </View>
           <Text style={[styles.title, { color: colors.text }]}>YERIX</Text>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>Children&apos;s safety, with you.</Text>
         </View>
@@ -108,21 +107,15 @@ export default function HomeScreen() {
         <Card style={[styles.hero, { backgroundColor: colors.primary, borderColor: colors.primary }]}>
           <Text style={styles.heroEyebrow}>SAFE MODE</Text>
           <Text style={styles.heroStatus}>{active ? `ON until ${endTime}` : "OFF"}</Text>
-          <Text style={styles.heroDetail}>
-            {active ? remainingLabel : "Listening only while you choose to keep it on."}
-          </Text>
-          <Button
-            onPress={active ? handleStop : handleStart}
-            style={styles.heroButton}
-            textStyle={{ color: colors.primary }}
-          >
+          <Text style={styles.heroDetail}>{active ? remainingLabel : "Listening only while you choose to keep it on."}</Text>
+          <Button onPress={active ? handleStop : handleStart} style={styles.heroButton} textStyle={{ color: colors.primary }}>
             {active ? "Stop Safe Mode" : "Start Safe Mode"}
           </Button>
         </Card>
 
         {state.armed && (
           <View style={styles.armedPill}>
-            <StatusPill label={`Listening... ${armSecondsLeft}s`} variant="listening" />
+            <StatusPill label={`Listening… ${armSecondsLeft}s`} variant="listening" />
           </View>
         )}
 
@@ -141,9 +134,7 @@ export default function HomeScreen() {
                   ]}
                   onPress={() => setDuration(minutes)}
                 >
-                  <Text style={[styles.chipText, { color: selected ? "#FFFFFF" : colors.text }]}>
-                    {minutes} min
-                  </Text>
+                  <Text style={[styles.chipText, { color: selected ? "#FFFFFF" : colors.text }]}>{minutes} min</Text>
                 </TouchableOpacity>
               );
             })}
@@ -155,12 +146,7 @@ export default function HomeScreen() {
           <SOSButton onSos={() => startEmergencyFlow("sos")} />
         </Card>
 
-        <Button
-          variant="outline"
-          onPress={() => startEmergencyFlow("test")}
-          style={[styles.testButton, { borderColor: colors.border }]}
-          textStyle={{ color: colors.primary }}
-        >
+        <Button variant="outline" onPress={() => startEmergencyFlow("test")} style={[styles.testButton, { borderColor: colors.border }]} textStyle={{ color: colors.primary }}>
           Test emergency
         </Button>
 
@@ -168,25 +154,16 @@ export default function HomeScreen() {
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Last heard</Text>
           <Card style={styles.lastHeardCard}>
             {state.heardHistory.length === 0 ? (
-              <Text style={[styles.lastHeard, { color: colors.textSecondary }]}>{"\u2014"}</Text>
+              <Text style={[styles.lastHeard, { color: colors.textSecondary }]}>—</Text>
             ) : (
-              state.heardHistory
-                .slice(-5)
-                .reverse()
-                .map((entry, index) => (
-                  <View key={`${entry.timestamp}-${index}`} style={styles.heardEntry}>
-                    <Text style={[styles.heardTimestamp, { color: colors.textSecondary }]}>
-                      {new Date(entry.timestamp).toLocaleTimeString([], {
-                        hour: "numeric",
-                        minute: "2-digit",
-                        second: "2-digit",
-                      })}
-                    </Text>
-                    <Text numberOfLines={1} style={[styles.lastHeard, { color: colors.text }]}>
-                      {entry.text}
-                    </Text>
-                  </View>
-                ))
+              state.heardHistory.slice(-5).reverse().map((entry, index) => (
+                <View key={`${entry.timestamp}-${index}`} style={styles.heardEntry}>
+                  <Text style={[styles.heardTimestamp, { color: colors.textSecondary }]}>
+                    {new Date(entry.timestamp).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}
+                  </Text>
+                  <Text numberOfLines={1} style={[styles.lastHeard, { color: colors.text }]}>{entry.text}</Text>
+                </View>
+              ))
             )}
           </Card>
         </View>
@@ -198,31 +175,25 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { padding: Spacing.screen, gap: Spacing.section },
-  heading: { gap: Spacing.one },
-  title: { fontSize: 28, fontWeight: "700" },
-  subtitle: { fontSize: 14 },
-  hero: { width: "100%", padding: Spacing.screen, gap: Spacing.two },
-  heroEyebrow: { color: "rgba(255,255,255,0.78)", fontSize: 12, fontWeight: "700", letterSpacing: 1 },
-  heroStatus: { color: "#FFFFFF", fontSize: 24, fontWeight: "700" },
-  heroDetail: { color: "#FFFFFF", fontSize: 14, marginBottom: Spacing.two },
-  heroButton: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF", borderRadius: Radius, height: 52 },
-  section: { gap: Spacing.two },
-  sectionTitle: { fontSize: 16, fontWeight: "600" },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.two },
-  chip: {
-    minHeight: 40,
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: Spacing.three,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  chipText: { fontSize: 14, fontWeight: "600" },
-  sosCard: { alignItems: "center", gap: Spacing.three },
-  testButton: { height: 52, borderRadius: Radius },
-  lastHeardCard: { padding: Spacing.three },
+  heading: { gap: 10 },
+  logoBadge: { width: 44, height: 44, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  title: { fontSize: 28, fontWeight: "800", letterSpacing: -1 },
+  subtitle: { fontSize: 14, lineHeight: 20 },
+  hero: { width: "100%", padding: 24, gap: 14 },
+  heroEyebrow: { color: "rgba(255,255,255,0.85)", fontSize: 11, fontWeight: "800", letterSpacing: 1.2 },
+  heroStatus: { color: "#FFFFFF", fontSize: 24, fontWeight: "800" },
+  heroDetail: { color: "rgba(255,255,255,0.9)", fontSize: 14, lineHeight: 20 },
+  heroButton: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF", borderRadius: 16, height: 52 },
+  section: { gap: 10 },
+  sectionTitle: { fontSize: 15, fontWeight: "700" },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  chip: { minHeight: 40, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, alignItems: "center", justifyContent: "center" },
+  chipText: { fontSize: 13, fontWeight: "700" },
+  sosCard: { alignItems: "center", gap: 14, paddingHorizontal: 0 },
+  testButton: { height: 52, borderRadius: 16 },
+  lastHeardCard: { padding: 16 },
   armedPill: { alignItems: "flex-start" },
-  heardEntry: { flexDirection: "row", alignItems: "center", gap: Spacing.two },
+  heardEntry: { flexDirection: "row", alignItems: "center", gap: 8 },
   heardTimestamp: { fontSize: 11 },
   lastHeard: { fontSize: 13 },
 });

@@ -17,6 +17,6 @@ export function Countdown({ seconds, label }: CountdownProps) {
 
 const styles = StyleSheet.create({
   container: { alignItems: "center" },
-  value: { fontSize: 56, fontWeight: "800", letterSpacing: -2 },
-  caption: { fontSize: 13, marginTop: Spacing.one },
+  value: { fontSize: 112, fontWeight: "800", lineHeight: 124, letterSpacing: -8 },
+  caption: { fontSize: 14, marginTop: Spacing.one },
 });

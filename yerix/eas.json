@@ -11,6 +11,12 @@
       }
     },
     "preview": {},
-    "production": {}
+    "production": {
+      "distribution": "internal",
+      "environment": "production",
+      "android": {
+        "buildType": "apk"
+      }
+    }
   }
 }

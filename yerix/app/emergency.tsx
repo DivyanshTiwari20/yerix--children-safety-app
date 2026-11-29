@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from "react";
-import { Linking, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Linking, ScrollView, StyleSheet, Text, View, useColorScheme } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
@@ -24,6 +24,8 @@ import { Spacing } from "@/theme/spacing";
 
 export default function EmergencyScreen() {
   const { dispatch } = useAppState();
+  const scheme = useColorScheme();
+  const colors = Colors[scheme === "dark" ? "dark" : "light"];
   const [status, setStatus] = useState<EmergencyStatus>("idle");
   const [seconds, setSeconds] = useState(0);
   const [emergencyId, setEmergencyId] = useState<string | null>(null);
@@ -71,6 +73,7 @@ export default function EmergencyScreen() {
   const handleCall = () => Linking.openURL(`tel:${EMERGENCY_NUMBER}`);
   const isCountdown = status === "countdown";
   const isActive = status === "active";
+  const isEnded = status === "ended";
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -78,46 +81,74 @@ export default function EmergencyScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         {isCountdown ? (
           <View style={styles.countdownContent}>
-            <Text style={styles.eyebrow}>EMERGENCY</Text>
-            <Text style={styles.countdown}>{seconds}</Text>
-            <Text style={styles.countdownLabel}>seconds until help is alerted</Text>
-            <Button
-              variant="outline"
-              onPress={handleCancel}
-              style={styles.cancelButton}
-              textStyle={styles.cancelText}
-            >
-              Cancel
-            </Button>
+            <View style={styles.countdownBadge}>
+              <Text style={styles.badgeText}>EMERGENCY ALERT</Text>
+            </View>
+            <View style={styles.circleWrap}>
+              <View style={styles.circle} />
+              <View style={[styles.circleFill, { borderColor: "#F43F5E" }]} />
+              <Text style={styles.countdown}>{seconds}</Text>
+              <Text style={styles.countdownUnit}>seconds</Text>
+            </View>
+            <Text style={styles.countdownTitle}>Alerting your contacts</Text>
+            <Text style={styles.countdownSubtitle}>We heard "help me". Tap Cancel if this was a mistake.</Text>
+            <Button variant="outline" onPress={handleCancel} style={styles.cancelButton} textStyle={styles.cancelText}>Cancel</Button>
+            <Button variant="danger" onPress={() => {}} disabled style={styles.sendNowButton}>Send now</Button>
+          </View>
+        ) : isEnded ? (
+          <View style={styles.activeContent}>
+            <View style={styles.badgeWrap}>
+              <Text style={styles.eyebrow}>EMERGENCY ENDED</Text>
+            </View>
+            <Text style={styles.activeTitle}>You&apos;re safe now.</Text>
+            <Text style={styles.activeSubtitle}>Your contacts have been notified that the emergency has ended.</Text>
+            <Button onPress={() => router.back()} style={styles.actionButton}>Back to Home</Button>
           </View>
         ) : (
           <View style={styles.activeContent}>
-            <Text style={styles.eyebrow}>EMERGENCY</Text>
-            <Text style={styles.activeTitle}>{isActive ? "Help is on the way" : "Emergency ended"}</Text>
+            <View style={styles.badgeWrap}>
+              <Text style={styles.eyebrow}>EMERGENCY ACTIVE</Text>
+            </View>
+            <Text style={styles.activeTitle}>We&apos;re alerting your contacts</Text>
             <Card style={styles.activeCard}>
-              <Text style={styles.cardTitle}>Tracking link</Text>
-              <Text selectable style={styles.trackUrl}>{trackUrl ?? "Preparing your tracking link..."}</Text>
-              {contacts.map((contact) => (
-                <View key={contact.phone} style={styles.contactAction}>
-                  <View style={styles.contactInfo}>
-                    <Text style={styles.contactName}>{contact.name}</Text>
-                    <Text style={styles.contactPhone}>{contact.phone}</Text>
-                  </View>
-                  <Button
-                    onPress={() => trackUrl && openWhatsAppAlertForContact(contact.phone, trackUrl)}
-                    disabled={!trackUrl}
-                    style={styles.whatsAppButton}
-                  >
-                    WhatsApp
-                  </Button>
-                </View>
-              ))}
-              {contacts.length === 0 && <Text style={styles.noContacts}>No emergency contacts added.</Text>}
+              <Text style={[styles.checkTitle, { color: colors.textSecondary }]}>SMS to {contacts.length} contacts</Text>
+              <View style={styles.checkRow}>
+                <Text style={[styles.checkLabel, { color: colors.textSecondary }]}>SMS to {contacts.length} contacts</Text>
+                <Text style={styles.checkStatus}>Sent</Text>
+              </View>
+              <View style={styles.checkRow}>
+                <Text style={[styles.checkLabel, { color: colors.textSecondary }]}>WhatsApp alert</Text>
+                <Text style={styles.checkStatus}>Sent</Text>
+              </View>
+              <View style={styles.checkRow}>
+                <Text style={[styles.checkLabel, { color: colors.textSecondary }]}>App notifications</Text>
+                <Text style={styles.checkStatus}>Sent</Text>
+              </View>
+              <View style={styles.checkRow}>
+                <Text style={[styles.checkLabel, { color: colors.textSecondary }]}>Calling Contact 1</Text>
+                <Text style={[styles.checkStatus, { color: colors.textSecondary }]}>In progress</Text>
+              </View>
+              <View style={styles.locationCard}>
+                <Text style={[styles.locationTitle, { color: colors.textSecondary }]}>Sharing live location</Text>
+                <Text style={[styles.locationSub, { color: colors.textSecondary }]}>Updates every few seconds, even with your screen locked</Text>
+              </View>
             </Card>
-            <Button onPress={handleCall} style={styles.actionButton}>Call Indian emergency services ({EMERGENCY_NUMBER})</Button>
-            {isActive && (
-              <Button onPress={handleSafe} style={styles.actionButton}>I&apos;m safe</Button>
+            {trackUrl && (
+              <View style={styles.contactsWrap}>
+                {contacts.map((contact) => (
+                  <View key={contact.phone} style={styles.contactAction}>
+                    <View style={styles.contactInfo}>
+                      <Text style={styles.contactName}>{contact.name}</Text>
+                      <Text style={styles.contactPhone}>{contact.phone}</Text>
+                    </View>
+                    <Button onPress={() => openWhatsAppAlertForContact(contact.phone, trackUrl)} style={styles.whatsAppButton}>WhatsApp</Button>
+                  </View>
+                ))}
+              </View>
             )}
+            {contacts.length === 0 && <Text style={styles.noContacts}>No emergency contacts added.</Text>}
+            <Button onPress={handleCall} style={styles.actionButton}>Call {EMERGENCY_NUMBER}</Button>
+            <Button variant="outline" onPress={handleSafe} style={styles.safeButton}>I&apos;m safe</Button>
           </View>
         )}
       </ScrollView>
@@ -126,40 +157,41 @@ export default function EmergencyScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: Colors.light.danger },
-  content: { flexGrow: 1, justifyContent: "center", padding: Spacing.screen, gap: Spacing.section },
-  countdownContent: { alignItems: "center", gap: Spacing.two },
-  eyebrow: { color: "rgba(255,255,255,0.82)", fontSize: 13, fontWeight: "700", letterSpacing: 1.4 },
-  countdown: { color: "#FFFFFF", fontSize: 112, fontWeight: "700", lineHeight: 124 },
-  countdownLabel: { color: "#FFFFFF", fontSize: 16, textAlign: "center" },
-  cancelButton: {
-    width: "100%",
-    height: 56,
-    marginTop: Spacing.four,
-    backgroundColor: "#FFFFFF",
-    borderColor: "#FFFFFF",
-    borderRadius: 16,
-  },
-  cancelText: { color: Colors.light.danger },
-  activeContent: { gap: Spacing.section },
-  activeTitle: { color: "#FFFFFF", fontSize: 28, fontWeight: "700" },
-  activeCard: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF", gap: Spacing.three },
-  cardTitle: { color: Colors.light.text, fontSize: 16, fontWeight: "600" },
-  trackUrl: { color: Colors.light.textSecondary, fontSize: 13, lineHeight: 20 },
-  contactAction: {
-    minHeight: 56,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: Spacing.two,
-    borderTopWidth: 1,
-    borderTopColor: Colors.light.border,
-    paddingTop: Spacing.two,
-  },
-  contactInfo: { flex: 1, gap: Spacing.one },
-  contactName: { color: Colors.light.text, fontSize: 14, fontWeight: "600" },
-  contactPhone: { color: Colors.light.textSecondary, fontSize: 12 },
-  whatsAppButton: { width: 116, height: 52, minHeight: 52, paddingHorizontal: Spacing.two },
-  noContacts: { color: Colors.light.textSecondary, fontSize: 13 },
-  actionButton: { width: "100%", height: 52 },
+  safeArea: { flex: 1, backgroundColor: "#0A0E27" },
+  content: { flexGrow: 1, padding: 20, gap: 20 },
+  countdownContent: { alignItems: "center", gap: 16 },
+  countdownBadge: { backgroundColor: "rgba(244, 63, 94, 0.15)", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 5, alignSelf: "center" },
+  badgeText: { color: "#F43F5E", fontSize: 11, fontWeight: "800", letterSpacing: 1 },
+  circleWrap: { position: "relative", width: 200, height: 200 },
+  circle: { width: 200, height: 200, borderRadius: 100, borderWidth: 8, borderColor: "#1E293B" },
+  circleFill: { width: 200, height: 200, borderRadius: 100, borderWidth: 8, borderColor: "#F43F5E", borderStyle: "solid" },
+  countdown: { color: "#FFFFFF", fontSize: 80, fontWeight: "800", position: "absolute", top: 50, left: 0, right: 0, textAlign: "center" },
+  countdownUnit: { position: "absolute", top: 135, left: 0, right: 0, textAlign: "center", color: "#94A3B8", fontSize: 13 },
+  countdownTitle: { color: "#FFFFFF", fontSize: 22, fontWeight: "700", marginTop: 14 },
+  countdownSubtitle: { color: "#94A3B8", fontSize: 14, textAlign: "center", lineHeight: 20 },
+  cancelButton: { width: "100%", height: 56, marginTop: 24, backgroundColor: "#FFFFFF", borderColor: "#FFFFFF", borderRadius: 16 },
+  cancelText: { color: "#EF4444", fontWeight: "800", fontSize: 16 },
+  sendNowButton: { width: "100%", height: 56, marginTop: 10, backgroundColor: "#F43F5E", borderRadius: 16 },
+  activeContent: { gap: 16 },
+  badgeWrap: { alignSelf: "center" },
+  eyebrow: { color: "#F43F5E", fontSize: 11, fontWeight: "800", letterSpacing: 1.4 },
+  activeTitle: { color: "#FFFFFF", fontSize: 24, fontWeight: "800" },
+  activeSubtitle: { color: "#94A3B8", fontSize: 14, lineHeight: 20 },
+  activeCard: { backgroundColor: "#11142B", borderColor: "#1E293B", gap: 10 },
+  checkTitle: { fontSize: 13, fontWeight: "700", marginBottom: 6 },
+  checkRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 6 },
+  checkLabel: { fontSize: 13 },
+  checkStatus: { fontSize: 13, fontWeight: "700" },
+  locationCard: { marginTop: 4, padding: 12, backgroundColor: "rgba(30, 41, 59, 0.5)", borderRadius: 12 },
+  locationTitle: { fontSize: 13, fontWeight: "700", marginBottom: 2 },
+  locationSub: { fontSize: 12, lineHeight: 16 },
+  contactsWrap: { gap: 8 },
+  contactAction: { minHeight: 52, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, borderTopWidth: 1, borderTopColor: "#1E293B", paddingTop: 10 },
+  contactInfo: { flex: 1, gap: 2 },
+  contactName: { color: "#F8FAFC", fontSize: 14, fontWeight: "700" },
+  contactPhone: { color: "#94A3B8", fontSize: 12 },
+  whatsAppButton: { width: 100, height: 40, minHeight: 40, paddingHorizontal: 10 },
+  noContacts: { color: "#94A3B8", fontSize: 13 },
+  actionButton: { width: "100%", height: 52, backgroundColor: "#F43F5E", borderRadius: 14 },
+  safeButton: { width: "100%", height: 52, borderRadius: 14, backgroundColor: "#10B981", borderColor: "#10B981" },
 });

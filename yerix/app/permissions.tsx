@@ -57,23 +57,15 @@ export default function PermissionsScreen() {
       <Card style={styles.permissionCard}>
         <View style={styles.permissionHeading}>
           <View style={[styles.iconBadge, { backgroundColor: granted ? colors.greenTint : colors.blueTint }]}>
-            <SymbolView
-              name={icon}
-              tintColor={granted ? colors.success : colors.primary}
-              size={23}
-            />
+            <SymbolView name={icon} tintColor={granted ? colors.success : colors.primary} size={23} />
           </View>
           <View style={styles.permissionTitleWrap}>
             <Text style={[styles.permissionTitle, { color: colors.text }]}>{title}</Text>
-            <Text style={[styles.permissionStatus, { color: granted ? colors.success : colors.textSecondary }]}>
-              {value ?? "Not requested"}
-            </Text>
+            <Text style={[styles.permissionStatus, { color: granted ? colors.success : colors.textSecondary }]}>{value ?? "Not requested"}</Text>
           </View>
         </View>
         <Text style={[styles.reason, { color: colors.textSecondary }]}>{reason}</Text>
-        <Button onPress={onAllow} disabled={granted} style={styles.allowButton}>
-          {granted ? "Allowed" : "Allow"}
-        </Button>
+        <Button onPress={onAllow} disabled={granted} style={styles.allowButton}>{granted ? "Allowed" : "Allow"}</Button>
       </Card>
     );
   };
@@ -82,10 +74,11 @@ export default function PermissionsScreen() {
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.heading}>
+          <View style={[styles.logoBadge, { backgroundColor: colors.card }]}>
+            <SymbolView name={{ ios: "checkmark.shield.fill", android: "verified", web: "check" }} tintColor={colors.primary} size={22} />
+          </View>
           <Text style={[styles.title, { color: colors.text }]}>Permissions</Text>
-          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-            Allow these to use Safe Mode and send alerts.
-          </Text>
+          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>Allow these to use Safe Mode and send alerts.</Text>
         </View>
 
         <PermissionCard
@@ -110,9 +103,7 @@ export default function PermissionsScreen() {
           onAllow={requestNotifications}
         />
         {Platform.OS === "android" && (
-          <Button variant="outline" onPress={() => router.replace("/(tabs)")} style={styles.homeButton}>
-            Back to Home
-          </Button>
+          <Button variant="outline" onPress={() => router.replace("/(tabs)")} style={styles.homeButton}>Back to Home</Button>
         )}
       </ScrollView>
     </SafeAreaView>
@@ -121,17 +112,18 @@ export default function PermissionsScreen() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1 },
-  content: { padding: Spacing.screen, gap: Spacing.section },
-  heading: { gap: Spacing.one },
-  title: { fontSize: 28, fontWeight: "700" },
+  content: { padding: 20, gap: 16 },
+  heading: { gap: 10 },
+  logoBadge: { width: 44, height: 44, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  title: { fontSize: 26, fontWeight: "800", letterSpacing: -1 },
   subtitle: { fontSize: 14, lineHeight: 20 },
-  permissionCard: { gap: Spacing.two },
-  permissionHeading: { minHeight: 56, flexDirection: "row", alignItems: "center" },
-  iconBadge: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center" },
-  permissionTitleWrap: { flex: 1, marginLeft: Spacing.three, gap: Spacing.one },
-  permissionTitle: { fontSize: 16, fontWeight: "600" },
+  permissionCard: { gap: 12, paddingHorizontal: 0 },
+  permissionHeading: { minHeight: 56, flexDirection: "row", alignItems: "center", paddingHorizontal: 0 },
+  iconBadge: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  permissionTitleWrap: { flex: 1, marginLeft: 12, gap: 2 },
+  permissionTitle: { fontSize: 16, fontWeight: "700" },
   permissionStatus: { fontSize: 12, textTransform: "capitalize" },
   reason: { fontSize: 13, lineHeight: 19 },
-  allowButton: { width: "100%", height: 52 },
-  homeButton: { width: "100%", height: 52 },
+  allowButton: { width: "100%", height: 52, borderRadius: 14 },
+  homeButton: { width: "100%", height: 52, borderRadius: 14 },
 });

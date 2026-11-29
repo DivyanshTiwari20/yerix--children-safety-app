@@ -22,7 +22,23 @@ type AuthSession = {
 };
 
 const SESSION_KEY = "yerix_auth_session";
+const API_REQUEST_TIMEOUT_MS = 15000;
 let refreshRequest: Promise<string> | null = null;
+
+async function fetchWithTimeout(url: string, init: RequestInit = {}): Promise<Response> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), API_REQUEST_TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } catch (error) {
+    if (controller.signal.aborted) {
+      throw new Error("The server did not respond in time. Check your connection and try again.");
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
 
 async function readSession(): Promise<AuthSession | null> {
   const raw = await SecureStore.getItemAsync(SESSION_KEY);
@@ -54,7 +70,7 @@ async function readError(response: Response, fallback: string): Promise<Error> {
 }
 
 export async function signInWithGoogle(): Promise<AuthUser | null> {
-  const startResponse = await fetch(`${API_URL}/api/auth/google/start`, { method: "POST" });
+  const startResponse = await fetchWithTimeout(`${API_URL}/api/auth/google/start`, { method: "POST" });
   if (!startResponse.ok) throw await readError(startResponse, "Could not start Google sign-in");
   const { authUrl, redirectUrl, codeVerifier } = (await startResponse.json()) as {
     authUrl: string;
@@ -81,7 +97,7 @@ export async function signInWithGoogle(): Promise<AuthUser | null> {
   const code = params.get("code");
   if (!code) throw new Error("Google sign-in did not return an authorization code");
 
-  const exchangeResponse = await fetch(`${API_URL}/api/auth/google/exchange`, {
+  const exchangeResponse = await fetchWithTimeout(`${API_URL}/api/auth/google/exchange`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ code, codeVerifier }),
@@ -105,7 +121,7 @@ export async function getAccessToken(): Promise<string> {
 }
 
 async function refreshAccessToken(session: AuthSession): Promise<string> {
-  const response = await fetch(`${API_URL}/api/auth/refresh`, {
+  const response = await fetchWithTimeout(`${API_URL}/api/auth/refresh`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ refreshToken: session.refresh_token }),
@@ -147,5 +163,5 @@ export async function authorizedFetch(url: string, init: RequestInit = {}): Prom
   const token = await getAccessToken();
   const headers = new Headers(init.headers);
   headers.set("authorization", `Bearer ${token}`);
-  return fetch(url, { ...init, headers });
+  return fetchWithTimeout(url, { ...init, headers });
 }
