@@ -104,7 +104,7 @@ export default function HomeScreen() {
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>Children&apos;s safety, with you.</Text>
         </View>
 
-        <Card style={[styles.hero, { backgroundColor: colors.primary, borderColor: colors.primary }]}>
+        <Card style={[styles.hero, { backgroundColor: "#1B2242", borderColor: "#1B2242" }]}>
           <Text style={styles.heroEyebrow}>SAFE MODE</Text>
           <Text style={styles.heroStatus}>{active ? `ON until ${endTime}` : "OFF"}</Text>
           <Text style={styles.heroDetail}>{active ? remainingLabel : "Listening only while you choose to keep it on."}</Text>
@@ -130,7 +130,7 @@ export default function HomeScreen() {
                   style={[
                     styles.chip,
                     { backgroundColor: colors.card, borderColor: colors.border },
-                    selected && { backgroundColor: colors.primary, borderColor: colors.primary },
+                    selected && { backgroundColor: "#1B2242", borderColor: "#1B2242" },
                   ]}
                   onPress={() => setDuration(minutes)}
                 >
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   heroEyebrow: { color: "rgba(255,255,255,0.85)", fontSize: 11, fontWeight: "800", letterSpacing: 1.2 },
   heroStatus: { color: "#FFFFFF", fontSize: 24, fontWeight: "800" },
   heroDetail: { color: "rgba(255,255,255,0.9)", fontSize: 14, lineHeight: 20 },
-  heroButton: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF", borderRadius: 16, height: 52 },
+  heroButton: { backgroundColor: "#111629", borderColor: "#111629", borderRadius: 16, height: 52 },
   section: { gap: 10 },
   sectionTitle: { fontSize: 15, fontWeight: "700" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },

@@ -16,7 +16,7 @@ import {
   type EmergencyStatus,
 } from "@/services/emergency";
 import { getContacts, type Contact } from "@/services/api";
-import { EMERGENCY_NUMBER } from "@/constants";
+import { AMBULANCE_NUMBER, EMERGENCY_NUMBER } from "@/constants";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { Colors } from "@/theme/colors";
@@ -71,6 +71,7 @@ export default function EmergencyScreen() {
   }, [dispatch]);
 
   const handleCall = () => Linking.openURL(`tel:${EMERGENCY_NUMBER}`);
+  const handleAmbulanceCall = () => Linking.openURL(`tel:${AMBULANCE_NUMBER}`);
   const isCountdown = status === "countdown";
   const isActive = status === "active";
   const isEnded = status === "ended";
@@ -85,7 +86,6 @@ export default function EmergencyScreen() {
               <Text style={styles.badgeText}>EMERGENCY ALERT</Text>
             </View>
             <View style={styles.circleWrap}>
-              <View style={styles.circle} />
               <View style={[styles.circleFill, { borderColor: "#F43F5E" }]} />
               <Text style={styles.countdown}>{seconds}</Text>
               <Text style={styles.countdownUnit}>seconds</Text>
@@ -93,7 +93,7 @@ export default function EmergencyScreen() {
             <Text style={styles.countdownTitle}>Alerting your contacts</Text>
             <Text style={styles.countdownSubtitle}>We heard "help me". Tap Cancel if this was a mistake.</Text>
             <Button variant="outline" onPress={handleCancel} style={styles.cancelButton} textStyle={styles.cancelText}>Cancel</Button>
-            <Button variant="danger" onPress={() => {}} disabled style={styles.sendNowButton}>Send now</Button>
+            <Button variant="danger" onPress={() => {}} disabled style={styles.sendNowButton} textStyle={styles.sendNowText}>Send now</Button>
           </View>
         ) : isEnded ? (
           <View style={styles.activeContent}>
@@ -111,18 +111,20 @@ export default function EmergencyScreen() {
             </View>
             <Text style={styles.activeTitle}>We&apos;re alerting your contacts</Text>
             <Card style={styles.activeCard}>
-              <Text style={[styles.checkTitle, { color: colors.textSecondary }]}>SMS to {contacts.length} contacts</Text>
-              <View style={styles.checkRow}>
-                <Text style={[styles.checkLabel, { color: colors.textSecondary }]}>SMS to {contacts.length} contacts</Text>
-                <Text style={styles.checkStatus}>Sent</Text>
-              </View>
+              <Text style={[styles.checkTitle, { color: colors.textSecondary }]}>SMS alerts</Text>
+              {contacts.map((contact) => (
+                <View key={`sms-${contact.phone}`} style={styles.checkRow}>
+                  <Text style={[styles.checkLabel, { color: colors.textSecondary }]}>SMS to {contact.name}</Text>
+                  <Text style={[styles.checkStatus, { color: colors.text }]}>Sent</Text>
+                </View>
+              ))}
               <View style={styles.checkRow}>
                 <Text style={[styles.checkLabel, { color: colors.textSecondary }]}>WhatsApp alert</Text>
-                <Text style={styles.checkStatus}>Sent</Text>
+                <Text style={[styles.checkStatus, { color: colors.text }]}>Sent</Text>
               </View>
               <View style={styles.checkRow}>
                 <Text style={[styles.checkLabel, { color: colors.textSecondary }]}>App notifications</Text>
-                <Text style={styles.checkStatus}>Sent</Text>
+                <Text style={[styles.checkStatus, { color: colors.text }]}>Sent</Text>
               </View>
               <View style={styles.checkRow}>
                 <Text style={[styles.checkLabel, { color: colors.textSecondary }]}>Calling Contact 1</Text>
@@ -141,13 +143,20 @@ export default function EmergencyScreen() {
                       <Text style={styles.contactName}>{contact.name}</Text>
                       <Text style={styles.contactPhone}>{contact.phone}</Text>
                     </View>
-                    <Button onPress={() => openWhatsAppAlertForContact(contact.phone, trackUrl)} style={styles.whatsAppButton}>WhatsApp</Button>
+                    <Button
+                      onPress={() => openWhatsAppAlertForContact(contact.phone, trackUrl)}
+                      style={styles.whatsAppButton}
+                      textStyle={styles.whatsAppButtonText}
+                    >
+                      WhatsApp
+                    </Button>
                   </View>
                 ))}
               </View>
             )}
             {contacts.length === 0 && <Text style={styles.noContacts}>No emergency contacts added.</Text>}
             <Button onPress={handleCall} style={styles.actionButton}>Call {EMERGENCY_NUMBER}</Button>
+            <Button onPress={handleAmbulanceCall} style={styles.actionButton}>Call Ambulance ({AMBULANCE_NUMBER})</Button>
             <Button variant="outline" onPress={handleSafe} style={styles.safeButton}>I&apos;m safe</Button>
           </View>
         )}
@@ -162,16 +171,16 @@ const styles = StyleSheet.create({
   countdownContent: { alignItems: "center", gap: 16 },
   countdownBadge: { backgroundColor: "rgba(244, 63, 94, 0.15)", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 5, alignSelf: "center" },
   badgeText: { color: "#F43F5E", fontSize: 11, fontWeight: "800", letterSpacing: 1 },
-  circleWrap: { position: "relative", width: 200, height: 200 },
-  circle: { width: 200, height: 200, borderRadius: 100, borderWidth: 8, borderColor: "#1E293B" },
+  circleWrap: { position: "relative", width: 200, height: 240, marginBottom: 20 },
   circleFill: { width: 200, height: 200, borderRadius: 100, borderWidth: 8, borderColor: "#F43F5E", borderStyle: "solid" },
   countdown: { color: "#FFFFFF", fontSize: 80, fontWeight: "800", position: "absolute", top: 50, left: 0, right: 0, textAlign: "center" },
   countdownUnit: { position: "absolute", top: 135, left: 0, right: 0, textAlign: "center", color: "#94A3B8", fontSize: 13 },
   countdownTitle: { color: "#FFFFFF", fontSize: 22, fontWeight: "700", marginTop: 14 },
   countdownSubtitle: { color: "#94A3B8", fontSize: 14, textAlign: "center", lineHeight: 20 },
-  cancelButton: { width: "100%", height: 56, marginTop: 24, backgroundColor: "#FFFFFF", borderColor: "#FFFFFF", borderRadius: 16 },
+  cancelButton: { width: "100%", height: 56, marginTop: 30, backgroundColor: "#FFFFFF", borderColor: "#FFFFFF", borderRadius: 16 },
   cancelText: { color: "#EF4444", fontWeight: "800", fontSize: 16 },
-  sendNowButton: { width: "100%", height: 56, marginTop: 10, backgroundColor: "#F43F5E", borderRadius: 16 },
+  sendNowButton: { width: "100%", height: 56, marginTop: 10, backgroundColor: "#F43F5E", borderRadius: 16, opacity: 1 },
+  sendNowText: { color: "#FFFFFF" },
   activeContent: { gap: 16 },
   badgeWrap: { alignSelf: "center" },
   eyebrow: { color: "#F43F5E", fontSize: 11, fontWeight: "800", letterSpacing: 1.4 },
@@ -179,8 +188,8 @@ const styles = StyleSheet.create({
   activeSubtitle: { color: "#94A3B8", fontSize: 14, lineHeight: 20 },
   activeCard: { backgroundColor: "#11142B", borderColor: "#1E293B", gap: 10 },
   checkTitle: { fontSize: 13, fontWeight: "700", marginBottom: 6 },
-  checkRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 6 },
-  checkLabel: { fontSize: 13 },
+  checkRow: { flexDirection: "row", justifyContent: "space-between", gap: 8, paddingVertical: 6 },
+  checkLabel: { flex: 1, fontSize: 13 },
   checkStatus: { fontSize: 13, fontWeight: "700" },
   locationCard: { marginTop: 4, padding: 12, backgroundColor: "rgba(30, 41, 59, 0.5)", borderRadius: 12 },
   locationTitle: { fontSize: 13, fontWeight: "700", marginBottom: 2 },
@@ -190,7 +199,8 @@ const styles = StyleSheet.create({
   contactInfo: { flex: 1, gap: 2 },
   contactName: { color: "#F8FAFC", fontSize: 14, fontWeight: "700" },
   contactPhone: { color: "#94A3B8", fontSize: 12 },
-  whatsAppButton: { width: 100, height: 40, minHeight: 40, paddingHorizontal: 10 },
+  whatsAppButton: { width: 112, height: 44, minHeight: 44, flexShrink: 0, paddingHorizontal: 8, paddingVertical: 0 },
+  whatsAppButtonText: { fontSize: 13 },
   noContacts: { color: "#94A3B8", fontSize: 13 },
   actionButton: { width: "100%", height: 52, backgroundColor: "#F43F5E", borderRadius: 14 },
   safeButton: { width: "100%", height: 52, borderRadius: 14, backgroundColor: "#10B981", borderColor: "#10B981" },

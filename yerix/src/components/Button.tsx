@@ -25,7 +25,7 @@ export function Button({ children, onPress, variant = "primary", disabled, style
     ? "transparent"
     : isDanger
     ? c.danger
-    : c.primary;
+    : "#1B2242";
   const border = isOutline || isGhost ? c.border : "transparent";
   const color = disabled ? c.textSecondary : isDanger ? "#fff" : isOutline || isGhost ? c.text : "#fff";
   return (
@@ -43,12 +43,13 @@ export function Button({ children, onPress, variant = "primary", disabled, style
   );
 }
 
-const styles = StyleSheet.create({
+  const styles = StyleSheet.create({
   container: {
     borderRadius: 16,
-    minHeight: 52,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
+    minHeight: 56,
+    paddingVertical: 14,
+    paddingHorizontal: 24,
+    marginBottom: Spacing.three,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,

@@ -2,12 +2,14 @@ import { useState } from "react";
 import { ActivityIndicator, Alert, StyleSheet, Text, TouchableOpacity, View, useColorScheme } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SymbolView } from "expo-symbols";
+import { useRouter } from "expo-router";
 import { useAuth } from "@/state/auth";
 import { Colors } from "@/theme/colors";
 import { Spacing } from "@/theme/spacing";
 
 export default function LoginScreen() {
   const { signInWithGoogle, error: authError } = useAuth();
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const scheme = useColorScheme();
   const colors = Colors[scheme === "dark" ? "dark" : "light"];
@@ -16,6 +18,7 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       await signInWithGoogle();
+      router.replace("/(tabs)");
     } catch (error) {
       Alert.alert("Google sign-in failed", String((error as Error).message ?? error));
     } finally {

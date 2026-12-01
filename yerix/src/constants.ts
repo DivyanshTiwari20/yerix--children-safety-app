@@ -31,6 +31,7 @@ export const VOSK_GRAMMAR = [
   "[unk]",
 ];
 export const EMERGENCY_NUMBER = "112";
+export const AMBULANCE_NUMBER = "108";
 
 const configuredApiUrl = process.env.EXPO_PUBLIC_API_URL;
 if (!configuredApiUrl && !__DEV__) {

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   getProfile,
   getStoredUser,
@@ -26,14 +26,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const loadedRef = useRef(false);
 
   const loadProfile = useCallback(async () => {
+    if (process.env.EXPO_PUBLIC_DEV_AUTH_BYPASS === "true") {
+      setUser({ id: "550e8400-e29b-41d4-a716-446655440000", email: "dev@yerix.local", user_metadata: {} });
+      setProfile({ user_id: "550e8400-e29b-41d4-a716-446655440000", full_name: "Test User", phone: "" });
+      setLoading(false);
+      return;
+    }
     const storedUser = await getStoredUser();
     setUser(storedUser);
     setProfile(storedUser ? await getProfile() : null);
   }, []);
 
   useEffect(() => {
+    if (loadedRef.current) return;
+    loadedRef.current = true;
+
     loadProfile()
       .catch((cause) => setError(String((cause as Error).message ?? cause)))
       .finally(() => setLoading(false));

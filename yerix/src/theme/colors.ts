@@ -2,7 +2,7 @@ export const Colors = {
   light: {
     primary: "#0EA5E9",
     primaryHover: "#0284C7",
-    background: "#FFFFFF",
+    background: "#111629",
     card: "#F8FAFC",
     text: "#0F172A",
     textSecondary: "#64748B",
@@ -21,8 +21,8 @@ export const Colors = {
   dark: {
     primary: "#22D3EE",
     primaryHover: "#0891B2",
-    background: "#0A0E27",
-    card: "#11142B",
+    background: "#111629",
+    card: "#1B2242",
     text: "#F8FAFC",
     textSecondary: "#94A3B8",
     border: "#1E293B",

@@ -1,8 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { useColorScheme } from "react-native";
 import * as SecureStore from "expo-secure-store";
 
-export type ThemeMode = "light" | "dark" | "system";
+export type ThemeMode = "light" | "dark";
 
 const THEME_KEY = "yerix_theme";
 
@@ -16,14 +15,13 @@ type ThemeContextValue = {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const system = useColorScheme();
-  const [mode, setModeState] = useState<ThemeMode>("system");
+  const [mode, setModeState] = useState<ThemeMode>("dark");
   const [resolved, setResolved] = useState<"light" | "dark">("dark");
 
   const load = useCallback(async () => {
     try {
       const raw = await SecureStore.getItemAsync(THEME_KEY);
-      if (raw === "light" || raw === "dark" || raw === "system") {
+      if (raw === "light" || raw === "dark") {
         setModeState(raw);
       }
     } catch {}
@@ -34,15 +32,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [load]);
 
   useEffect(() => {
-    const update = () => {
-      if (mode === "system") {
-        setResolved(system === "light" ? "light" : "dark");
-        return;
-      }
-      setResolved(mode);
-    };
-    update();
-  }, [mode, system]);
+    setResolved(mode);
+  }, [mode]);
 
   const setMode = useCallback(async (next: ThemeMode) => {
     setModeState(next);

@@ -32,6 +32,8 @@ const PUBLIC_BASE_URL = (
 const E164 = /^\+[1-9]\d{1,14}$/;
 const MAX_CONTACTS = 5;
 const ALLOWED_TRIGGERS = ["voice", "sos", "shake", "test"];
+const DEV_OPEN_SERVER = process.env.DEV_OPEN_SERVER === "true";
+const DEV_USER_ID = "550e8400-e29b-41d4-a716-446655440000";
 
 const hasTwilioCredentials = Boolean(
   TWILIO_ACCOUNT_SID &&
@@ -58,6 +60,11 @@ app.use(async (req, res, next) => {
     req.path.startsWith("/api/track/") ||
     req.path.startsWith("/track/");
   if (isPublic) return next();
+
+  if (DEV_OPEN_SERVER) {
+    req.userId = DEV_USER_ID;
+    return next();
+  }
 
   const authorization = req.header("authorization");
   const accessToken = authorization?.startsWith("Bearer ") ? authorization.slice(7) : "";

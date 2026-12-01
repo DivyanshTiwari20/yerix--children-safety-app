@@ -24,7 +24,7 @@ export default function AuthCallbackScreen() {
 
         const url = await Linking.getInitialURL();
         if (!url) {
-          router.replace("/");
+          router.replace("/(tabs)");
           return;
         }
 
@@ -57,7 +57,7 @@ export default function AuthCallbackScreen() {
         await SecureStore.setItemAsync(SESSION_KEY, JSON.stringify(normalized));
         await SecureStore.deleteItemAsync(CODE_VERIFIER_KEY);
 
-        router.replace("/");
+        router.replace("/(tabs)");
       } catch (error) {
         Alert.alert("Sign-in failed", String((error as Error).message ?? error));
         router.replace("/");

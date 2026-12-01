@@ -50,7 +50,7 @@ export function SOSButton({ onSos, label = "Hold for help" }: Props) {
   return (
     <View style={styles.wrapper}>
       <TouchableOpacity
-        style={[styles.button, held && styles.active, { backgroundColor: c.danger }]}
+        style={[styles.button, held && styles.active, { backgroundColor: "#1B2242" }]}
         onPressIn={start}
         onPressOut={stop}
       >
