@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, TextInput, View, useColorScheme } from "react-native";
+import { Alert, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SymbolView } from "expo-symbols";
 import { Button } from "@/components/Button";
@@ -7,6 +7,7 @@ import { Card } from "@/components/Card";
 import { useAuth } from "@/state/auth";
 import { Colors } from "@/theme/colors";
 import { Spacing } from "@/theme/spacing";
+import { useTheme } from "@/state/theme";
 
 export default function OnboardingScreen() {
   const { user, error: authError, saveProfile, signOut } = useAuth();
@@ -14,8 +15,8 @@ export default function OnboardingScreen() {
   const [fullName, setFullName] = useState(typeof suggestedName === "string" ? suggestedName : "");
   const [phone, setPhone] = useState("");
   const [saving, setSaving] = useState(false);
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === "dark" ? "dark" : "light"];
+  const { resolved } = useTheme();
+  const colors = Colors[resolved];
 
   const handleContinue = async () => {
     if (!fullName.trim()) {

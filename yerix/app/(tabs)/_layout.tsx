@@ -2,12 +2,12 @@ import { Tabs } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useColorScheme } from "react-native";
 import { Colors } from "@/theme/colors";
+import { useTheme } from "@/state/theme";
 
 export default function TabLayout() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === "dark" ? "dark" : "light"];
+  const { resolved } = useTheme();
+  const colors = Colors[resolved];
   const insets = useSafeAreaInsets();
 
   return (

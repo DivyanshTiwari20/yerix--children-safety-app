@@ -1,15 +1,14 @@
 import { StyleSheet, Text, View } from "react-native";
-import { useColorScheme } from "react-native";
 import { Colors } from "@/theme/colors";
-import { Spacing } from "@/theme/spacing";
+import { useTheme } from "@/state/theme";
 
 export type StatusPillProps = {
   label: string;
   variant?: "active" | "ended" | "cancelled" | "default" | "listening" | "danger";
 };
 export function StatusPill({ label, variant = "default" }: StatusPillProps) {
-  const scheme = useColorScheme();
-  const c = Colors[scheme === "dark" ? "dark" : "light"];
+  const { resolved } = useTheme();
+  const c = Colors[resolved];
   const conf = {
     active: { bg: c.successTint, color: c.success },
     ended: { bg: c.muted, color: c.textSecondary },

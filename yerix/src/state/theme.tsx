@@ -16,35 +16,36 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setModeState] = useState<ThemeMode>("dark");
-  const [resolved, setResolved] = useState<"light" | "dark">("dark");
+  const resolved = mode;
 
-  const load = useCallback(async () => {
-    try {
-      const raw = await SecureStore.getItemAsync(THEME_KEY);
-      if (raw === "light" || raw === "dark") {
-        setModeState(raw);
-      }
-    } catch {}
+  useEffect(() => {
+    let active = true;
+    SecureStore.getItemAsync(THEME_KEY)
+      .then((raw) => {
+        if (active && (raw === "light" || raw === "dark")) {
+          setModeState(raw);
+        }
+      })
+      .catch((error: unknown) => {
+        console.error("Failed to load theme preference", error);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  useEffect(() => {
-    setResolved(mode);
-  }, [mode]);
 
   const setMode = useCallback(async (next: ThemeMode) => {
     setModeState(next);
     try {
       await SecureStore.setItemAsync(THEME_KEY, next);
-    } catch {}
+    } catch (error) {
+      console.error("Failed to save theme preference", error);
+    }
   }, []);
 
   const toggle = useCallback(() => {
-    setModeState((prev) => (prev === "light" ? "dark" : "light"));
-  }, []);
+    void setMode(mode === "light" ? "dark" : "light");
+  }, [mode, setMode]);
 
   const value = useMemo(
     () => ({ mode, resolved, setMode, toggle }),

@@ -4,18 +4,18 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import * as WebBrowser from "expo-web-browser";
 import { Linking } from "react-native";
 import { useRouter } from "expo-router";
-import { useColorScheme } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { Colors } from "@/theme/colors";
 import { API_URL } from "@/constants";
+import { useTheme } from "@/state/theme";
 
 const SESSION_KEY = "yerix_auth_session";
 const CODE_VERIFIER_KEY = "yerix_code_verifier";
 
 export default function AuthCallbackScreen() {
   const router = useRouter();
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === "dark" ? "dark" : "light"];
+  const { resolved } = useTheme();
+  const colors = Colors[resolved];
 
   useEffect(() => {
     const handleAuthCallback = async () => {

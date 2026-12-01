@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View, useColorScheme } from "react-native";
+import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SymbolView } from "expo-symbols";
 import { router, usePathname } from "expo-router";
@@ -13,11 +13,13 @@ import { startEmergencyFlow, subscribe } from "@/services/emergency";
 import { SAFE_MODE_DEFAULT_MIN, SAFE_MODE_OPTIONS_MIN } from "@/constants";
 import { Colors } from "@/theme/colors";
 import { Radius, Spacing } from "@/theme/spacing";
+import { useTheme } from "@/state/theme";
 
 export default function HomeScreen() {
   const { state, dispatch } = useAppState();
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === "dark" ? "dark" : "light"];
+  const { resolved } = useTheme();
+  const colors = Colors[resolved];
+  const isDark = resolved === "dark";
   const [duration, setDuration] = useState(SAFE_MODE_DEFAULT_MIN);
   const [safeModeEnd, setSafeModeEnd] = useState<number | null>(null);
   const [armSecondsLeft, setArmSecondsLeft] = useState(0);
@@ -104,11 +106,21 @@ export default function HomeScreen() {
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>Children&apos;s safety, with you.</Text>
         </View>
 
-        <Card style={[styles.hero, { backgroundColor: "#1B2242", borderColor: "#1B2242" }]}>
+        <Card style={[styles.hero, { backgroundColor: isDark ? "#1B2242" : colors.primary, borderColor: isDark ? "#1B2242" : colors.primary }]}>
           <Text style={styles.heroEyebrow}>SAFE MODE</Text>
           <Text style={styles.heroStatus}>{active ? `ON until ${endTime}` : "OFF"}</Text>
           <Text style={styles.heroDetail}>{active ? remainingLabel : "Listening only while you choose to keep it on."}</Text>
-          <Button onPress={active ? handleStop : handleStart} style={styles.heroButton} textStyle={{ color: colors.primary }}>
+          <Button
+            onPress={active ? handleStop : handleStart}
+            style={[
+              styles.heroButton,
+              {
+                backgroundColor: isDark ? "#111629" : "#FFFFFF",
+                borderColor: isDark ? "#111629" : "#FFFFFF",
+              },
+            ]}
+            textStyle={{ color: colors.primary }}
+          >
             {active ? "Stop Safe Mode" : "Start Safe Mode"}
           </Button>
         </Card>
@@ -130,7 +142,10 @@ export default function HomeScreen() {
                   style={[
                     styles.chip,
                     { backgroundColor: colors.card, borderColor: colors.border },
-                    selected && { backgroundColor: "#1B2242", borderColor: "#1B2242" },
+                    selected && {
+                      backgroundColor: isDark ? "#1B2242" : colors.primary,
+                      borderColor: isDark ? "#1B2242" : colors.primary,
+                    },
                   ]}
                   onPress={() => setDuration(minutes)}
                 >

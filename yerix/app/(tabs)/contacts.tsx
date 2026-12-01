@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, TextInput, View, useColorScheme } from "react-native";
+import { Alert, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SymbolView } from "expo-symbols";
 import { addContact, deleteContact, getContacts, type Contact } from "@/services/api";
@@ -9,12 +9,13 @@ import { ContactRow } from "@/components/ContactRow";
 import { MAX_CONTACTS } from "@/constants";
 import { Colors } from "@/theme/colors";
 import { Spacing } from "@/theme/spacing";
+import { useTheme } from "@/state/theme";
 
 const INDIAN_MOBILE = /^[6-9]\d{9}$/;
 
 export default function ContactsScreen() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === "dark" ? "dark" : "light"];
+  const { resolved } = useTheme();
+  const colors = Colors[resolved];
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");

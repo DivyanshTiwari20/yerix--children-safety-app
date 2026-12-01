@@ -1,7 +1,7 @@
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { useColorScheme } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { Colors } from "@/theme/colors";
+import { useTheme } from "@/state/theme";
 import { Spacing } from "@/theme/spacing";
 
 export type ContactRowProps = {
@@ -12,11 +12,11 @@ export type ContactRowProps = {
   last?: boolean;
 };
 export function ContactRow({ name, phone, onDelete, onPress, last = false }: ContactRowProps) {
-  const scheme = useColorScheme();
-  const c = Colors[scheme === "dark" ? "dark" : "light"];
+  const { resolved } = useTheme();
+  const c = Colors[resolved];
   const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0] ?? "").join("").toUpperCase();
   return (
-    <View style={[styles.container, !last && styles.divider]}>
+    <View style={[styles.container, !last && { borderBottomWidth: 1, borderBottomColor: c.border }]}>
       <View style={[styles.badge, { backgroundColor: c.blueTint }]}>
         <Text style={[styles.initials, { color: c.primary }]}>{initials || "?"}</Text>
       </View>
@@ -44,7 +44,6 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 0,
   },
-  divider: { borderBottomWidth: 1, borderBottomColor: "rgba(0,0,0,0.06)" },
   badge: {
     width: 44,
     height: 44,

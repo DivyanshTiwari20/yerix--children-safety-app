@@ -1,7 +1,7 @@
 import { StyleSheet, Text, TouchableOpacity, StyleProp, TextStyle, ViewStyle } from "react-native";
-import { useColorScheme } from "react-native";
 import { Colors } from "@/theme/colors";
-import { Radius, Spacing } from "@/theme/spacing";
+import { useTheme } from "@/state/theme";
+import { Spacing } from "@/theme/spacing";
 
 export type ButtonProps = {
   children: React.ReactNode;
@@ -12,8 +12,8 @@ export type ButtonProps = {
   textStyle?: StyleProp<TextStyle>;
 };
 export function Button({ children, onPress, variant = "primary", disabled, style, textStyle }: ButtonProps) {
-  const scheme = useColorScheme();
-  const c = Colors[scheme === "dark" ? "dark" : "light"];
+  const { resolved } = useTheme();
+  const c = Colors[resolved];
   const isDanger = variant === "danger";
   const isOutline = variant === "outline";
   const isGhost = variant === "ghost";
@@ -25,7 +25,9 @@ export function Button({ children, onPress, variant = "primary", disabled, style
     ? "transparent"
     : isDanger
     ? c.danger
-    : "#1B2242";
+    : resolved === "dark"
+    ? "#1B2242"
+    : c.primary;
   const border = isOutline || isGhost ? c.border : "transparent";
   const color = disabled ? c.textSecondary : isDanger ? "#fff" : isOutline || isGhost ? c.text : "#fff";
   return (

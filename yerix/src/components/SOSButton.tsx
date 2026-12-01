@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { useColorScheme } from "react-native";
 import { Colors } from "@/theme/colors";
+import { useTheme } from "@/state/theme";
 import { SOS_HOLD_MS } from "@/constants";
 
 type Props = { onSos: () => void; label?: string };
 export function SOSButton({ onSos, label = "Hold for help" }: Props) {
-  const scheme = useColorScheme();
-  const c = Colors[scheme === "dark" ? "dark" : "light"];
+  const { resolved } = useTheme();
+  const c = Colors[resolved];
   const [held, setHeld] = useState(false);
   const [progress, setProgress] = useState(0);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -50,7 +50,7 @@ export function SOSButton({ onSos, label = "Hold for help" }: Props) {
   return (
     <View style={styles.wrapper}>
       <TouchableOpacity
-        style={[styles.button, held && styles.active, { backgroundColor: "#1B2242" }]}
+        style={[styles.button, held && styles.active, { backgroundColor: resolved === "dark" ? "#1B2242" : c.danger }]}
         onPressIn={start}
         onPressOut={stop}
       >

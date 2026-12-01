@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from "react";
-import { Platform, ScrollView, StyleSheet, Text, View, useColorScheme } from "react-native";
+import { Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SymbolView } from "expo-symbols";
 import * as Location from "expo-location";
@@ -10,13 +10,14 @@ import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { Colors } from "@/theme/colors";
 import { Spacing } from "@/theme/spacing";
+import { useTheme } from "@/state/theme";
 
 type PermissionStatus = { location?: string; notification?: string; microphone?: string };
 type SymbolName = ComponentProps<typeof SymbolView>["name"];
 
 export default function PermissionsScreen() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === "dark" ? "dark" : "light"];
+  const { resolved } = useTheme();
+  const colors = Colors[resolved];
   const [status, setStatus] = useState<PermissionStatus>({});
 
   const requestLocation = async () => {

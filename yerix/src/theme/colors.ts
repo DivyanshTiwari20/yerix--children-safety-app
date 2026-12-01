@@ -2,8 +2,8 @@ export const Colors = {
   light: {
     primary: "#0EA5E9",
     primaryHover: "#0284C7",
-    background: "#111629",
-    card: "#F8FAFC",
+    background: "#FFFFFF",
+    card: "#FFFFFF",
     text: "#0F172A",
     textSecondary: "#64748B",
     border: "#E2E8F0",

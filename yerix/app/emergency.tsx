@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from "react";
-import { Linking, ScrollView, StyleSheet, Text, View, useColorScheme } from "react-native";
+import { Linking, ScrollView, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
@@ -21,11 +21,12 @@ import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { Colors } from "@/theme/colors";
 import { Spacing } from "@/theme/spacing";
+import { useTheme } from "@/state/theme";
 
 export default function EmergencyScreen() {
   const { dispatch } = useAppState();
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === "dark" ? "dark" : "light"];
+  const { resolved } = useTheme();
+  const colors = Colors[resolved];
   const [status, setStatus] = useState<EmergencyStatus>("idle");
   const [seconds, setSeconds] = useState(0);
   const [emergencyId, setEmergencyId] = useState<string | null>(null);
@@ -77,21 +78,21 @@ export default function EmergencyScreen() {
   const isEnded = status === "ended";
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar style="light" hidden={false} />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <StatusBar style={resolved === "dark" ? "light" : "dark"} hidden={false} />
       <ScrollView contentContainerStyle={styles.content}>
         {isCountdown ? (
           <View style={styles.countdownContent}>
-            <View style={styles.countdownBadge}>
-              <Text style={styles.badgeText}>EMERGENCY ALERT</Text>
+            <View style={[styles.countdownBadge, { backgroundColor: colors.redTint }]}>
+              <Text style={[styles.badgeText, { color: colors.danger }]}>EMERGENCY ALERT</Text>
             </View>
             <View style={styles.circleWrap}>
-              <View style={[styles.circleFill, { borderColor: "#F43F5E" }]} />
-              <Text style={styles.countdown}>{seconds}</Text>
-              <Text style={styles.countdownUnit}>seconds</Text>
+              <View style={[styles.circleFill, { borderColor: colors.danger }]} />
+              <Text style={[styles.countdown, { color: colors.text }]}>{seconds}</Text>
+              <Text style={[styles.countdownUnit, { color: colors.textSecondary }]}>seconds</Text>
             </View>
-            <Text style={styles.countdownTitle}>Alerting your contacts</Text>
-            <Text style={styles.countdownSubtitle}>We heard "help me". Tap Cancel if this was a mistake.</Text>
+            <Text style={[styles.countdownTitle, { color: colors.text }]}>Alerting your contacts</Text>
+            <Text style={[styles.countdownSubtitle, { color: colors.textSecondary }]}>We heard "help me". Tap Cancel if this was a mistake.</Text>
             <Button variant="outline" onPress={handleCancel} style={styles.cancelButton} textStyle={styles.cancelText}>Cancel</Button>
             <Button variant="danger" onPress={() => {}} disabled style={styles.sendNowButton} textStyle={styles.sendNowText}>Send now</Button>
           </View>
@@ -100,8 +101,8 @@ export default function EmergencyScreen() {
             <View style={styles.badgeWrap}>
               <Text style={styles.eyebrow}>EMERGENCY ENDED</Text>
             </View>
-            <Text style={styles.activeTitle}>You&apos;re safe now.</Text>
-            <Text style={styles.activeSubtitle}>Your contacts have been notified that the emergency has ended.</Text>
+            <Text style={[styles.activeTitle, { color: colors.text }]}>You&apos;re safe now.</Text>
+            <Text style={[styles.activeSubtitle, { color: colors.textSecondary }]}>Your contacts have been notified that the emergency has ended.</Text>
             <Button onPress={() => router.back()} style={styles.actionButton}>Back to Home</Button>
           </View>
         ) : (
@@ -109,8 +110,8 @@ export default function EmergencyScreen() {
             <View style={styles.badgeWrap}>
               <Text style={styles.eyebrow}>EMERGENCY ACTIVE</Text>
             </View>
-            <Text style={styles.activeTitle}>We&apos;re alerting your contacts</Text>
-            <Card style={styles.activeCard}>
+            <Text style={[styles.activeTitle, { color: colors.text }]}>We&apos;re alerting your contacts</Text>
+            <Card style={[styles.activeCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <Text style={[styles.checkTitle, { color: colors.textSecondary }]}>SMS alerts</Text>
               {contacts.map((contact) => (
                 <View key={`sms-${contact.phone}`} style={styles.checkRow}>
@@ -130,7 +131,7 @@ export default function EmergencyScreen() {
                 <Text style={[styles.checkLabel, { color: colors.textSecondary }]}>Calling Contact 1</Text>
                 <Text style={[styles.checkStatus, { color: colors.textSecondary }]}>In progress</Text>
               </View>
-              <View style={styles.locationCard}>
+              <View style={[styles.locationCard, { backgroundColor: colors.muted }]}>
                 <Text style={[styles.locationTitle, { color: colors.textSecondary }]}>Sharing live location</Text>
                 <Text style={[styles.locationSub, { color: colors.textSecondary }]}>Updates every few seconds, even with your screen locked</Text>
               </View>
@@ -138,10 +139,10 @@ export default function EmergencyScreen() {
             {trackUrl && (
               <View style={styles.contactsWrap}>
                 {contacts.map((contact) => (
-                  <View key={contact.phone} style={styles.contactAction}>
+                  <View key={contact.phone} style={[styles.contactAction, { borderTopColor: colors.border }]}>
                     <View style={styles.contactInfo}>
-                      <Text style={styles.contactName}>{contact.name}</Text>
-                      <Text style={styles.contactPhone}>{contact.phone}</Text>
+                      <Text style={[styles.contactName, { color: colors.text }]}>{contact.name}</Text>
+                      <Text style={[styles.contactPhone, { color: colors.textSecondary }]}>{contact.phone}</Text>
                     </View>
                     <Button
                       onPress={() => openWhatsAppAlertForContact(contact.phone, trackUrl)}
@@ -154,7 +155,7 @@ export default function EmergencyScreen() {
                 ))}
               </View>
             )}
-            {contacts.length === 0 && <Text style={styles.noContacts}>No emergency contacts added.</Text>}
+            {contacts.length === 0 && <Text style={[styles.noContacts, { color: colors.textSecondary }]}>No emergency contacts added.</Text>}
             <Button onPress={handleCall} style={styles.actionButton}>Call {EMERGENCY_NUMBER}</Button>
             <Button onPress={handleAmbulanceCall} style={styles.actionButton}>Call Ambulance ({AMBULANCE_NUMBER})</Button>
             <Button variant="outline" onPress={handleSafe} style={styles.safeButton}>I&apos;m safe</Button>
@@ -166,7 +167,7 @@ export default function EmergencyScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#0A0E27" },
+  safeArea: { flex: 1 },
   content: { flexGrow: 1, padding: 20, gap: 20 },
   countdownContent: { alignItems: "center", gap: 16 },
   countdownBadge: { backgroundColor: "rgba(244, 63, 94, 0.15)", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 5, alignSelf: "center" },
